@@ -62,6 +62,7 @@ test("the contact form client submits only to each form's configured same-origin
   assert.doesNotMatch(clientScript, /TURNSTILE_SECRET_KEY|RESEND_API_KEY/);
   assert.match(clientScript, /turnstile\.render\(/);
   assert.match(clientScript, /turnstile\.reset\(/);
+  assert.match(clientScript, /submission\.set\("cf-turnstile-response", token\)/);
   assert.doesNotMatch(clientScript, /fetch\(["']https?:\/\//i);
   assert.doesNotMatch(clientScript, /allenscarpet@hotmail\.com|allensfloorinc@gmail\.com/i);
 });

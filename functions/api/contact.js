@@ -254,8 +254,8 @@ export async function onRequestPost(context) {
     );
   }
 
-  const token = cleanSingleLine(formData.get("cf-turnstile-response"), 2049);
-  if (!token || token.length > 2048) {
+  const token = formData.get("cf-turnstile-response");
+  if (typeof token !== "string" || !token || token.length > 2048) {
     return jsonResponse({ ok: false, error: "Please complete the verification." }, 400);
   }
 
@@ -280,6 +280,18 @@ export async function onRequestPost(context) {
 
   if (!await verifyTurnstile(context, token, requestUrl.hostname, remoteIp)) {
     return jsonResponse({ ok: false, error: "Verification failed. Please try again." }, 403);
+  }
+
+  // Siteverify's single-use result can briefly lag across regions. D1 makes
+  // replay rejection atomic even when the same token verifies twice.
+  const tokenFingerprint = `turnstile:${await sha256(token)}`;
+  try {
+    if (!await reserveSubmission(env.CONTACT_DB, tokenFingerprint, now)) {
+      return jsonResponse({ ok: false, error: "Verification expired or already used. Please try again." }, 403);
+    }
+  } catch {
+    console.error("Turnstile replay check failed.");
+    return jsonResponse({ ok: false, error: "The form is temporarily unavailable. Please call the showroom." }, 503);
   }
 
   // Keep consent, timestamps, and page metadata out of duplicate detection.

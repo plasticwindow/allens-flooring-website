@@ -48,7 +48,9 @@ for (const form of forms) {
     const submitButton = form.querySelector('[type="submit"]');
     const status = form.querySelector("[data-form-status]");
     const widgetId = form.dataset.turnstileId;
-    if (!window.turnstile || widgetId === undefined || !window.turnstile.getResponse(widgetId)) {
+    const token = window.turnstile && widgetId !== undefined
+      ? window.turnstile.getResponse(widgetId) : "";
+    if (!token) {
       status.hidden = false;
       status.dataset.state = "error";
       status.textContent = "Please complete the verification before sending your request.";
@@ -62,12 +64,15 @@ for (const form of forms) {
     status.textContent = "Sending your request…";
 
     try {
+      const submission = new FormData(form);
+      // Explicitly transmit the token even if widget response-field injection changes.
+      submission.set("cf-turnstile-response", token);
       const response = await fetch(form.action, {
         method: "POST",
         headers: {
           Accept: "application/json",
         },
-        body: new FormData(form),
+        body: submission,
         credentials: "same-origin",
       });
       const result = await response.json().catch(() => ({}));

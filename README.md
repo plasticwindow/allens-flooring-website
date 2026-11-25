@@ -40,6 +40,19 @@ Before deploying these changes, configure the following in Cloudflare:
 
 The supplied public Turnstile site key is in `assets/contact-form.js`; no
 `TURNSTILE_SITE_KEY` environment variable is required.
+For the production widget, confirm in **Turnstile → Allen's Carpet Contact Forms**
+that its sitekey is `0x4AAAAAAFCaCnAgNHYqqrj6`, and that its own secret key
+is the value saved under the exact Pages production secret name
+`TURNSTILE_SECRET_KEY`. Cloudflare hides saved secret values, so a matching
+secret cannot be inferred from the Pages settings alone. Check that the widget
+allows `allenscarpetinc.com` and any other hostname used for real submissions;
+add preview hostnames only if preview submissions are needed. The same secret
+must be configured separately for a preview environment if it is tested there.
+Turnstile analytics are per widget, and the Siteverify warning may persist until
+a real visitor submits a fresh token for that widget. Check the form's success
+message, Siteverify diagnostics, and Turnstile token-validation analytics after
+a deployment and one legitimate test submission on each form. Do not use a
+`file://` preview for this check; Turnstile requires HTTP(S).
 The secret key, Resend key, recipient addresses, spam checks,
 and email delivery stay server-side. If any required binding or credential is
 missing, the form returns an error and asks the visitor to call the showroom.
@@ -48,6 +61,12 @@ missing, the form returns an error and asks the visitor to call the showroom.
 
 - Turnstile tokens are checked with Cloudflare Siteverify for every valid
   request. The verified hostname and `flooring_estimate` action must match.
+  The frontend explicitly includes the widget token as `cf-turnstile-response`.
+  The Function reads `TURNSTILE_SECRET_KEY` and rejects missing tokens, failed
+  validation, and unavailable Siteverify responses before Resend is called.
+  A hashed token reservation in the existing D1 fingerprint table also rejects
+  rapid replays if Cloudflare's single-use state has not propagated yet. No
+  additional database migration or secret is required for this replay check.
 - A hidden `Website` field silently absorbs basic bot submissions.
 - Required fields, phone digits, allowed flooring choices, optional email
   addresses, field lengths, and same-origin submissions are checked on the server.

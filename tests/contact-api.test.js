@@ -54,6 +54,7 @@ function mockDatabase() {
 }
 
 function contactRequest(overrides = {}, headers = {}) {
+  const token = `valid-test-token-${crypto.randomUUID()}`;
   const fields = {
     Name: "Test Customer",
     Phone: "573-555-0100",
@@ -61,7 +62,7 @@ function contactRequest(overrides = {}, headers = {}) {
     "Project Details": "Two bedrooms",
     "Form Source": "/",
     Website: "",
-    "cf-turnstile-response": "valid-test-token",
+    "cf-turnstile-response": token,
     ...overrides,
   };
   const formData = new FormData();
@@ -282,7 +283,9 @@ test("email payload and idempotency key remain stable across a delayed retry", a
 test("Siteverify diagnostics contain only approved fields and verify exactly once", async (t) => {
   const logs = [];
   t.mock.method(console, "info", (...args) => logs.push(args));
-  const { context, calls, turnstileCalls } = mockContext(contactRequest());
+  const request = contactRequest();
+  const requestToken = (await request.clone().formData()).get("cf-turnstile-response");
+  const { context, calls, turnstileCalls } = mockContext(request);
   context.data.turnstileFetch = async (url, options) => {
     turnstileCalls.push({ url, options });
     return Response.json({ success: false, "error-codes": ["invalid-input-secret"],
@@ -292,7 +295,7 @@ test("Siteverify diagnostics contain only approved fields and verify exactly onc
   assert.equal((await onRequestPost(context)).status, 403);
   assert.equal(calls.length, 0);
   assert.equal(turnstileCalls.length, 1);
-  assert.equal(turnstileCalls[0].options.body.get("response"), "valid-test-token");
+  assert.equal(turnstileCalls[0].options.body.get("response"), requestToken);
   assert.equal(turnstileCalls[0].options.body.get("secret"), ENV.TURNSTILE_SECRET_KEY);
   assert.deepEqual(logs, [["Turnstile Siteverify diagnostic", {
     success: false, "error-codes": ["invalid-input-secret"],
@@ -407,6 +410,54 @@ test("a missing or invalid Turnstile token cannot send email", async () => {
   invalid.context.data.turnstileFetch = async () => Response.json({ success: false });
   assert.equal((await onRequestPost(invalid.context)).status, 403);
   assert.equal(invalid.calls.length, 0);
+});
+
+test("a direct backend request cannot bypass missing, expired, or used Turnstile tokens", async () => {
+  for (const fields of [
+    { "cf-turnstile-response": "" },
+    { "cf-turnstile-response": "expired-token" },
+    { "cf-turnstile-response": "used-token" },
+  ]) {
+    const db = mockDatabase();
+    const { context, calls, turnstileCalls } = mockContext(contactRequest(fields, { Origin: "" }), undefined, db);
+    context.data.turnstileFetch = async (url, options) => {
+      turnstileCalls.push({ url, options });
+      return Response.json({ success: false, "error-codes": ["timeout-or-duplicate"] });
+    };
+    assert.equal((await onRequestPost(context)).status, fields["cf-turnstile-response"] ? 403 : 400);
+    assert.equal(turnstileCalls.length, fields["cf-turnstile-response"] ? 1 : 0);
+    assert.equal(calls.length, 0);
+    assert.equal(db.submissions.length, 0);
+  }
+});
+
+test("a reused token is rejected even if Siteverify briefly reports success twice", async () => {
+  const db = mockDatabase();
+  const token = "replayed-test-token";
+  const first = mockContext(contactRequest({ "cf-turnstile-response": token }), undefined, db);
+  const second = mockContext(contactRequest({
+    "cf-turnstile-response": token, "Project Details": "A different room",
+  }), undefined, db);
+  assert.equal((await onRequestPost(first.context)).status, 200);
+  assert.equal((await onRequestPost(second.context)).status, 403);
+  assert.equal(first.turnstileCalls.length, 1);
+  assert.equal(second.turnstileCalls.length, 1);
+  assert.equal(second.calls.length, 0);
+  assert.equal(db.submissions.length, 1);
+});
+
+test("a replay check database failure stops before Resend", async () => {
+  const db = mockDatabase();
+  const failingDb = { prepare(sql) {
+    if (sql.includes("INSERT INTO contact_submission_fingerprints")) {
+      return { bind() { return { async first() { throw new Error("D1 unavailable"); } }; } };
+    }
+    return db.prepare(sql);
+  } };
+  const { context, calls } = mockContext(contactRequest(), undefined, failingDb);
+  assert.equal((await onRequestPost(context)).status, 503);
+  assert.equal(calls.length, 0);
+  assert.equal(db.submissions.length, 0);
 });
 
 test("Turnstile verification checks the action and hostname", async () => {
@@ -607,7 +658,7 @@ test("real SQLite migration supports handler writes, duplicates, failures, and r
         } };
       },
     };
-    const count = (table) => sqlite.prepare(`SELECT count(*) AS n FROM ${table}`).get().n;
+    const count = (table) => sqlite.prepare(`SELECT count(*) AS n FROM ${table}${table === "contact_submission_fingerprints" ? " WHERE fingerprint NOT LIKE 'turnstile:%'" : ""}`).get().n;
     const first = mockContext(contactRequest(), undefined, db);
     assert.equal((await onRequestPost(first.context)).status, 200);
     assert.equal(count("contact_submissions"), 1);
