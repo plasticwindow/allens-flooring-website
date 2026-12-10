@@ -185,9 +185,11 @@
     .mobile-menu { display: none; border-top: 1px solid var(--line); background: var(--white); padding: 10px 20px 22px; }
     .mobile-menu a { display: block; padding: 12px 6px; border-bottom: 1px solid var(--line); color: var(--navy); font-weight: 900; text-transform: uppercase; font-size: 13px; letter-spacing: .08em; }
 
-    .hero { position: relative; min-height: 720px; color: var(--white); overflow: hidden; background: linear-gradient(90deg, rgba(15,35,57,.92) 0%, rgba(15,35,57,.78) 46%, rgba(15,35,57,.22) 100%), url("assets/flooring-showroom-hero.jpg") center 68%/cover; }
+    .hero { position: relative; padding: 0; color: var(--white); overflow: hidden; background: linear-gradient(90deg, rgba(15,35,57,.92) 0%, rgba(15,35,57,.78) 46%, rgba(15,35,57,.22) 100%), url("assets/flooring-showroom-hero.jpg") center 68%/cover; }
     .hero::after { content: ""; position: absolute; inset: auto 0 0; height: 120px; background: linear-gradient(180deg, rgba(255,255,255,0), var(--white)); pointer-events: none; }
-    .hero .container { position: relative; z-index: 2; min-height: 720px; display: grid; grid-template-columns: minmax(0, 720px) minmax(320px, 430px); gap: 44px; align-items: center; padding: 76px 0 118px; }
+    .hero .container { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, .93fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 42px); align-items: start; padding: 60px 0 84px; }
+    .hero-intro { margin-top: clamp(24px, 7vw, 105px); }
+    .hero-contact { display: grid; gap: 18px; }
     .eyebrow { color: var(--red-hover); font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .18em; margin-bottom: 14px; display: block; }
     .hero .eyebrow, .why .eyebrow, .showroom .eyebrow { color: var(--white); text-shadow: 0 0 18px rgba(185,74,90,.7); }
     .hero h1 { font-family: var(--serif); font-size: clamp(45px, 7vw, 84px); line-height: .96; letter-spacing: -.06em; max-width: 760px; margin-bottom: 24px; }
@@ -200,7 +202,6 @@
     .proof span { display: block; color: rgba(255,255,255,.75); font-size: 13px; font-weight: 800; margin-top: 4px; }
 
     .quote-card { background: rgba(255,255,255,.98); color: var(--ink); border-radius: 28px; padding: 30px; box-shadow: var(--shadow); border-top: 7px solid var(--red); }
-    #quoteForm { scroll-margin-top: 100px; }
     .quote-card h2 { font-family: var(--serif); color: var(--navy); font-size: 34px; line-height: 1.04; letter-spacing: -.035em; margin-bottom: 8px; }
     .quote-card p { color: var(--muted); font-size: 15px; margin-bottom: 16px; }
     .quote-card form { display: grid; gap: 11px; }
@@ -326,12 +327,16 @@
     .mobile-sticky a:first-child { background: var(--green); }
     .mobile-sticky a:last-child { background: var(--navy); }
 
-    @media (max-width: 1060px) {
+    @media (max-width: 1160px) {
       .nav-links, .phone-link { display: none; }
       .menu-toggle { display: inline-flex; }
       .mobile-menu.open { display: block; }
+    }
+
+    @media (max-width: 1060px) {
       .hero .container, .area-grid { grid-template-columns: 1fr; }
-      .quote-card { max-width: 580px; }
+      .hero-intro { margin-top: 0; }
+      .hero-contact { width: min(100%, 700px); }
       .quick-grid { grid-template-columns: repeat(2, 1fr); }
       .product-gallery { grid-template-columns: 1fr 1fr; }
       .why-grid, .sale-grid, .review-grid, .process-grid { grid-template-columns: 1fr; }
@@ -357,10 +362,18 @@
       .logo-flooring { font-size: 11px; }
       .logo-location { display: none; }
       .header-actions .btn-primary { display: none; }
-      #quoteForm { scroll-margin-top: 88px; }
-      .hero { min-height: auto; }
-      .hero .container { min-height: auto; padding: 60px 0 84px; }
-      .hero-proof, .quick-grid, .area-list { grid-template-columns: 1fr; }
+      .hero .container { gap: 20px; padding: 26px 0 44px; }
+      .hero .eyebrow { margin-bottom: 10px; }
+      .hero .hero-intro h1 { margin-bottom: 14px; font-size: clamp(39px, 10vw, 54px); }
+      .hero .hero-intro > p { margin-bottom: 18px; font-size: 16px; }
+      .hero .hero-actions { display: grid; grid-template-columns: 1.55fr 1fr; gap: 8px; margin-bottom: 18px; }
+      .hero .hero-actions .btn { padding: 10px; font-size: 11px; letter-spacing: .06em; }
+      .hero .hero-proof { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .hero .proof { padding: 10px 5px 10px 0; border-top: 0; }
+      .hero .proof + .proof { padding-left: 9px; border-left: 1px solid rgba(255,255,255,.24); }
+      .hero .proof strong { font-size: clamp(19px, 5vw, 24px); }
+      .hero .proof span { font-size: 12px; line-height: 1.3; }
+      .quick-grid, .area-list { grid-template-columns: 1fr; }
       .hero-actions .btn { width: 100%; }
       section { padding: 62px 0; }
       .section-head { display: block; }
@@ -381,6 +394,7 @@
   </style>
   <link rel="stylesheet" href="assets/scheduling.css" />
   <link rel="stylesheet" href="assets/premium.css" />
+  <link rel="stylesheet" href="assets/carpet-pad-promo.css" />
 </head>
 
 <body>
@@ -432,7 +446,7 @@
   <main id="top">
     <section class="hero" id="quote">
       <div class="container">
-        <div>
+        <div class="hero-intro">
           <span class="eyebrow">Hannibal's trusted flooring showroom</span>
           <h1>Beautiful floors, expertly installed in Hannibal.</h1>
           <p>Choose carpet, luxury vinyl plank, hardwood, laminate, and sheet vinyl with guidance from a local flooring team serving Northeast Missouri and the Quincy area since 1958.</p>
@@ -449,36 +463,54 @@
           </div>
         </div>
 
-        <aside class="quote-card" id="quoteForm">
-          <h2>Start your flooring project.</h2>
-          <p>Send a quick request or call the showroom. For fastest service, call directly.</p>
-          <form action="/api/contact" method="post" data-contact-form autocomplete="on">
-            <input type="text" name="Name" placeholder="Name" autocomplete="name" maxlength="100" required />
-            <input type="tel" name="Phone" placeholder="Phone" autocomplete="tel" inputmode="tel" maxlength="30" required />
-            <input type="email" name="Email" placeholder="Email (optional)" aria-label="Email (optional)" autocomplete="email" inputmode="email" maxlength="254" />
-            <select name="Flooring Type" required>
-              <option value="">What flooring or service do you need?</option>
-              <option>Carpet</option>
-              <option>Carpet Cleaning</option>
-              <option>Luxury Vinyl Plank</option>
-              <option>Hardwood</option>
-              <option>Laminate</option>
-              <option>Sheet Vinyl</option>
-              <option>Not sure yet</option>
-            </select>
-            <textarea name="Project Details" maxlength="3000" placeholder="Tell us about your room, timeline, or square footage"></textarea>
-            <label class="marketing-consent">
-              <input type="checkbox" name="Marketing Consent" value="yes" />
-              <span>Yes, send me occasional flooring specials, promotions, and home-improvement updates from Allen’s Carpet &amp; Flooring. I can unsubscribe anytime.</span>
-            </label>
-            <input type="hidden" name="Form Source" value="/" />
-            <input type="text" name="Website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
-            <div data-turnstile-widget></div>
-            <button class="btn btn-blue" type="submit">Send Estimate Request</button>
-            <p class="form-note" data-form-status role="status" aria-live="polite" hidden></p>
-          </form>
-          <div class="form-note">Prefer to talk? <a href="tel:5732210107"><strong>Call 573-221-0107</strong></a>.</div>
-        </aside>
+        <div class="hero-contact">
+          <section class="pad-promo" id="carpet-pad-upgrade" aria-labelledby="pad-promo-title">
+            <div class="pad-promo__heading">
+              <span class="pad-promo__eyebrow">SPECIAL OFFER</span>
+              <h2 id="pad-promo-title"><span class="pad-promo__free">FREE</span> Carpet Pad Upgrade</h2>
+              <p class="pad-promo__qualifier">With Any Carpet Purchase</p>
+            </div>
+            <div class="pad-promo__art">
+              <img src="assets/carpet-pad-smartcushion.webp" width="640" height="800" decoding="async" fetchpriority="low" alt="Gray carpet folded back to reveal pink Mohawk SmartCushion padding" />
+            </div>
+            <div class="pad-promo__details">
+              <p>Experience enhanced comfort, cushioning and a more luxurious feel underfoot at no additional cost for the pad upgrade.</p>
+              <p class="pad-promo__tagline">Upgrade Your Carpet. Upgrade Your Comfort.</p>
+              <a class="btn btn-primary pad-promo__cta" href="#quoteForm">Claim Your Free Upgrade <span aria-hidden="true">↓</span></a>
+            </div>
+          </section>
+
+          <aside class="quote-card" id="quoteForm" tabindex="-1">
+            <h2>Start your flooring project.</h2>
+            <p>Send a quick request or call the showroom. For fastest service, call directly.</p>
+            <form action="/api/contact" method="post" data-contact-form autocomplete="on">
+              <input type="text" name="Name" placeholder="Name" autocomplete="name" maxlength="100" required />
+              <input type="tel" name="Phone" placeholder="Phone" autocomplete="tel" inputmode="tel" maxlength="30" required />
+              <input type="email" name="Email" placeholder="Email (optional)" aria-label="Email (optional)" autocomplete="email" inputmode="email" maxlength="254" />
+              <select name="Flooring Type" required>
+                <option value="">What flooring or service do you need?</option>
+                <option>Carpet</option>
+                <option>Carpet Cleaning</option>
+                <option>Luxury Vinyl Plank</option>
+                <option>Hardwood</option>
+                <option>Laminate</option>
+                <option>Sheet Vinyl</option>
+                <option>Not sure yet</option>
+              </select>
+              <textarea name="Project Details" maxlength="3000" placeholder="Tell us about your room, timeline, or square footage"></textarea>
+              <label class="marketing-consent">
+                <input type="checkbox" name="Marketing Consent" value="yes" />
+                <span>Yes, send me occasional flooring specials, promotions, and home-improvement updates from Allen’s Carpet &amp; Flooring. I can unsubscribe anytime.</span>
+              </label>
+              <input type="hidden" name="Form Source" value="/" />
+              <input type="text" name="Website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
+              <div data-turnstile-widget></div>
+              <button class="btn btn-blue" type="submit">Send Estimate Request</button>
+              <p class="form-note" data-form-status role="status" aria-live="polite" hidden></p>
+            </form>
+            <div class="form-note">Prefer to talk? <a href="tel:5732210107"><strong>Call 573-221-0107</strong></a>.</div>
+          </aside>
+        </div>
       </div>
     </section>
 
@@ -817,5 +849,6 @@
   </script>
   <script src="assets/navigation.js" defer></script>
   <script src="assets/contact-form.js" defer></script>
+  <script src="assets/carpet-pad-promo.js" defer></script>
 </body>
 </html>
