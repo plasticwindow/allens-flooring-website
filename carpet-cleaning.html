@@ -175,10 +175,21 @@
     .benefit span { color: var(--muted); }
 
     .results { background: var(--white); }
-    .result-grid { display: grid; grid-template-columns: 1fr; gap: 28px; }
+    .result-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
     .result-card { overflow: hidden; border: 1px solid var(--line); border-radius: 26px; background: var(--white); box-shadow: var(--shadow-soft); }
-    .result-image { position: relative; }
-    .result-image img { width: 100%; height: auto; object-fit: contain; }
+    .result-image { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: #e9e4dc; isolation: isolate; }
+    .result-image--portrait { aspect-ratio: 3 / 4; }
+    .comparison-layer { position: absolute; inset: 0; background-image: var(--comparison-image); background-repeat: no-repeat; background-size: 200% auto; }
+    .comparison-before { background-position: left center; }
+    .comparison-after { background-position: right center; clip-path: inset(0 0 0 var(--split, 50%)); }
+    .comparison-divider { position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--split, 50%); width: 3px; background: var(--white); box-shadow: 0 0 0 1px rgba(15,35,57,.2), 0 0 16px rgba(15,35,57,.3); transform: translateX(-50%); pointer-events: none; }
+    .comparison-divider::after { position: absolute; top: 50%; left: 50%; display: grid; width: 46px; height: 46px; place-items: center; border: 2px solid var(--white); border-radius: 50%; color: var(--navy); background: var(--white); box-shadow: 0 3px 14px rgba(15,35,57,.28); content: "↔"; font-size: 25px; font-weight: 700; line-height: 1; transform: translate(-50%, -50%); }
+    .comparison-range { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; padding: 0; opacity: 0; appearance: none; background: transparent; cursor: ew-resize; touch-action: pan-y; }
+    .comparison-range::-webkit-slider-runnable-track { width: 100%; height: 100%; background: transparent; }
+    .comparison-range::-webkit-slider-thumb { width: 44px; height: 44px; border: 0; appearance: none; }
+    .comparison-range::-moz-range-track { width: 100%; height: 100%; background: transparent; }
+    .comparison-range::-moz-range-thumb { width: 44px; height: 44px; border: 0; background: transparent; }
+    .result-image:focus-within { box-shadow: inset 0 0 0 3px #d5a54c; }
     .result-labels { position: absolute; inset: 16px 16px auto; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; pointer-events: none; }
     .result-labels span { justify-self: start; padding: 7px 11px; border-radius: 999px; color: var(--white); background: rgba(15,35,57,.84); font-size: 11px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; backdrop-filter: blur(8px); }
     .result-labels span:last-child { justify-self: end; background: rgba(40,122,84,.9); }
@@ -233,6 +244,8 @@
       .section-head { display: block; }
       .section-head p { margin-top: 14px; }
       .benefits, .faq-grid, .steps { grid-template-columns: 1fr; }
+      .result-grid { grid-template-columns: 1fr; }
+      .result-card { width: min(100%, 560px); margin: 0 auto; }
       .cta-card { display: block; }
       .cta .actions { margin-top: 26px; }
     }
@@ -320,22 +333,31 @@
         </div>
         <div class="result-grid">
           <figure class="result-card">
-            <div class="result-image">
-              <img src="assets/carpet-cleaning-family-room.jpg" alt="Family-room carpet before and after cleaning" loading="lazy" decoding="async" width="1774" height="887" />
+            <div class="result-image" data-before-after style="--comparison-image: url('assets/carpet-cleaning-family-room.jpg')" role="group" aria-label="Family room carpet cleaning before and after comparison">
+              <div class="comparison-layer comparison-before" aria-hidden="true"></div>
+              <div class="comparison-layer comparison-after" aria-hidden="true"></div>
+              <div class="comparison-divider" aria-hidden="true"></div>
+              <input class="comparison-range" type="range" min="0" max="100" value="50" aria-label="Drag to compare the family room carpet before and after cleaning" aria-valuetext="50% before, 50% after" />
               <div class="result-labels" aria-hidden="true"><span>Before</span><span>After</span></div>
             </div>
             <figcaption><strong>Family room refresh</strong>Everyday traffic and small spots are visibly reduced while the carpet keeps its natural character.</figcaption>
           </figure>
           <figure class="result-card">
-            <div class="result-image">
-              <img src="assets/carpet-cleaning-stain.jpg" alt="Light living-room carpet with a spill stain before cleaning and refreshed carpet after cleaning" loading="lazy" decoding="async" width="1774" height="887" />
+            <div class="result-image" data-before-after style="--comparison-image: url('assets/carpet-cleaning-stain.jpg')" role="group" aria-label="Spot and soil cleanup before and after comparison">
+              <div class="comparison-layer comparison-before" aria-hidden="true"></div>
+              <div class="comparison-layer comparison-after" aria-hidden="true"></div>
+              <div class="comparison-divider" aria-hidden="true"></div>
+              <input class="comparison-range" type="range" min="0" max="100" value="50" aria-label="Drag to compare the carpet before and after spot cleaning" aria-valuetext="50% before, 50% after" />
               <div class="result-labels" aria-hidden="true"><span>Before</span><span>After</span></div>
             </div>
             <figcaption><strong>Spot and soil cleanup</strong>A focused cleanup helps the carpet look even and comfortable again.</figcaption>
           </figure>
           <figure class="result-card">
-            <div class="result-image">
-              <img src="assets/carpet-cleaning-stairs.jpg" alt="Carpeted stairs and landing before and after cleaning" loading="lazy" decoding="async" width="1536" height="1024" />
+            <div class="result-image result-image--portrait" data-before-after style="--comparison-image: url('assets/carpet-cleaning-stairs.jpg')" role="group" aria-label="Carpeted stairs before and after cleaning comparison">
+              <div class="comparison-layer comparison-before" aria-hidden="true"></div>
+              <div class="comparison-layer comparison-after" aria-hidden="true"></div>
+              <div class="comparison-divider" aria-hidden="true"></div>
+              <input class="comparison-range" type="range" min="0" max="100" value="50" aria-label="Drag to compare the stairs before and after cleaning" aria-valuetext="50% before, 50% after" />
               <div class="result-labels" aria-hidden="true"><span>Before</span><span>After</span></div>
             </div>
             <figcaption><strong>Stairs and landing</strong>Busy walking areas look brighter and more consistent after cleaning.</figcaption>
@@ -408,5 +430,6 @@
     </div>
   </footer>
   <script src="assets/navigation.js" defer></script>
+  <script src="assets/before-after-slider.js" defer></script>
 </body>
 </html>
