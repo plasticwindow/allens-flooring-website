@@ -283,8 +283,9 @@
     .price { color: var(--red); font-size: 28px; font-weight: 900; }
     .was { color: var(--muted); font-size: 14px; text-decoration: line-through; margin-left: 8px; font-weight: 600; }
     .sale-card p { color: var(--muted); font-size: 15px; }
-    .sale-card .carpet-swatch { width: 100%; height: auto; border-radius: 4px; }
-    .sale-card .pad-swatch { aspect-ratio: 745 / 250; object-fit: cover; object-position: center 36%; }
+    .sale-card .sale-photo { width: 100%; height: auto; aspect-ratio: 745 / 250; object-fit: cover; border-radius: 4px; }
+    .sale-card .lvp-photo { object-position: center 23%; }
+    .sale-card .pad-swatch { object-position: center 36%; }
 
     .reviews { background: var(--white); }
     .review-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
@@ -535,7 +536,7 @@
             <h3>ATM Mills - PX38 - 38oz</h3>
             <div class="price">$1.79 s/f</div>
             <p>Available in beige or gray.</p>
-            <img class="carpet-swatch" src="assets/atm-mills-px38.jpg" width="745" height="250" loading="lazy" alt="ATM Mills carpet samples with beige on the left and gray on the right." />
+            <img class="sale-photo" src="assets/atm-mills-px38.jpg" width="745" height="250" loading="lazy" alt="ATM Mills carpet samples with beige on the left and gray on the right." />
           </article>
 
           <article class="sale-card">
@@ -543,6 +544,7 @@
             <h3>Mohawk Commercial LVP - 22mil 6mm</h3>
             <div class="price">$1.89 s/f <span class="was">$3.98</span></div>
             <p>Commercial-grade luxury vinyl for high-traffic rooms and busy households.</p>
+            <img class="sale-photo lvp-photo" src="assets/product-lvp.jpg" width="1122" height="1402" loading="lazy" alt="Light oak-look luxury vinyl planks with natural wood grain." />
           </article>
 
           <article class="sale-card">
@@ -550,7 +552,7 @@
             <h3>Free 8 lb. Carpet Pad</h3>
             <div class="price">Free</div>
             <p>Free 8 lb. carpet pad with select Mohawk SmartStrand carpet purchases. Ask for details.</p>
-            <img class="carpet-swatch pad-swatch" src="assets/carpet-pad-smartcushion.webp" width="640" height="800" loading="lazy" alt="Carpet folded back to show the pink Mohawk SmartCushion pad underneath." />
+            <img class="sale-photo pad-swatch" src="assets/carpet-pad-smartcushion.webp" width="640" height="800" loading="lazy" alt="Carpet folded back to show the pink Mohawk SmartCushion pad underneath." />
           </article>
         </div>
 
